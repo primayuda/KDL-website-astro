@@ -99,7 +99,7 @@ const { metaData: { authorName }, social } = config;
       <!-- <p class="text-center text-xs">Built with <a class="text-cyan-600 hover:text-black dark:hover:text-white"
           href="https://astro.build" target="_blank" rel="noreferrer noopener">{Astro.generator}</a></p> -->
       <div class="flex flex-wrap justify-center gap-5 mt-4">
-        {social.map(ele => <a class="w-8 h-8 flex scale-1 hover:scale-125 transition-[scale] justify-center" href={ele.link}
+        {social.map(ele => <a class="w-8 h-8 flex scale-100 hover:scale-125 transition-[scale] justify-center" href={ele.link}
           target="_blank" rel="noreferrer noopener">
           <span class="sr-only">{`Link to my ${ele.sr?? capitalizeString(ele.link.replace(/.+\/\/|www.|\..+/g, ''))} account`}</span>
           <Fragment set:html={ele.svg} />
