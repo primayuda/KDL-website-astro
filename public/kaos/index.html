@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Kaos Jalanjalan BiSa! - KDL</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f8f9fa; color: #1f2937; }
+    h1 { color: #5b21b6; text-align: center; }
+    h2 { margin-top: 0; font-size: 20px; }
+    .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .materials { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .material { border: 2px solid #e5e7eb; border-radius: 10px; padding: 12px; cursor: pointer; text-align: center; }
+    .material.selected { border-color: #5b21b6; background: #f5f3ff; }
+    .material img { max-width: 100%; height: 160px; object-fit: contain; }
+    .material a { font-size: 12px; color: #5b21b6; }
+    .designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .designs .hint { grid-column: 1 / -1; color: #6b7280; font-size: 14px; }
+    .design { text-align: center; cursor: pointer; }
+    .design img { width: 100%; aspect-ratio: 518 / 306; object-fit: contain; background: #fff; border-radius: 8px; border: 2px solid #e5e7eb; box-sizing: border-box; }
+    .design.selected img { border-color: #5b21b6; box-shadow: 0 0 0 2px #ddd6fe; }
+    .note { font-size: 13px; color: #92400e; background: #fef3c7; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font: inherit; }
+    button { background: #5b21b6; color: white; border: none; padding: 14px 28px; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 16px; }
+    button:hover { background: #4c1d95; }
+    button:disabled { background: #a78bfa; cursor: wait; }
+    .size-chart { font-size: 13px; margin-top: 8px; overflow-x: auto; }
+    .size-chart table { width: 100%; border-collapse: collapse; }
+    .size-chart th, .size-chart td { border: 1px solid #ddd; padding: 6px; text-align: center; }
+    .size-chart p { color: #6b7280; font-size: 12px; margin: 6px 0 0; }
+    .hp { position: absolute; left: -9999px; }
+    #message { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; }
+    .success { background: #d1fae5; color: #065f46; }
+    .error { background: #fee2e2; color: #991b1b; }
+    .step { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; background: #5b21b6; color: #fff; font-size: 12px; margin-right: 6px; }
+    .step-hint { font-size: 13px; color: #6b7280; margin: -4px 0 0; }
+    .field-hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .field-hint.ok { color: #047857; }
+    .field-hint.bad { color: #b91c1c; font-weight: 600; }
+    input.invalid { border-color: #dc2626; background: #fef2f2; }
+    select:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    .selection-summary { margin-top: 14px; padding: 10px 12px; background: #f5f3ff; border-radius: 8px; font-size: 14px; color: #4c1d95; }
+    .selection-summary.empty { background: #f3f4f6; color: #6b7280; }
+    button.btn-add { background: #fff; color: #5b21b6; border: 2px solid #5b21b6; margin-top: 12px; }
+    button.btn-add:hover { background: #f5f3ff; }
+    .add-msg { font-size: 13px; margin-top: 8px; min-height: 1.2em; }
+    .add-msg.ok { color: #047857; }
+    .add-msg.error { color: #b91c1c; font-weight: 600; }
+    .cart-empty { color: #6b7280; font-size: 14px; padding: 8px 0; }
+    .cart-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    .cart-row:last-of-type { border-bottom: none; }
+    .cart-row img { width: 64px; aspect-ratio: 518 / 306; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; flex: none; }
+    .cart-name { flex: 1; font-size: 14px; line-height: 1.35; }
+    .cart-name small { display: block; color: #6b7280; }
+    .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+    .stepper span { min-width: 28px; text-align: center; font-weight: 600; }
+    button.qty-btn { width: 32px; height: 32px; padding: 0; margin: 0; font-size: 18px; line-height: 1; border-radius: 6px; background: #ede9fe; color: #5b21b6; }
+    button.qty-btn:hover { background: #ddd6fe; }
+    button.remove-btn { width: 32px; height: 32px; padding: 0; margin: 0 0 0 4px; font-size: 18px; line-height: 1; border-radius: 6px; background: #fee2e2; color: #b91c1c; flex: none; }
+    button.remove-btn:hover { background: #fecaca; }
+    .cart-total { margin-top: 10px; padding-top: 10px; border-top: 2px solid #5b21b6; font-weight: 700; text-align: right; }
+    @media (max-width: 480px) {
+      .materials { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .cart-row { flex-wrap: wrap; }
+      .cart-name { flex-basis: calc(100% - 80px); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Order Kaos Jalanjalan BiSa!</h1>
+
+  <form id="orderForm" novalidate>
+    <!-- Material Selection -->
+    <div class="card">
+      <h2>Pilih Bahan</h2>
+      <div class="materials">
+        <div class="material" data-material="Katun" onclick="selectMaterial(this)">
+          <strong>BAHAN KATUN</strong><br>
+          <img src="images/katun-preview.jpg" alt="Katun">
+          <div style="font-size:13px; margin-top:6px;">Warna solid</div>
+          <a href="images/katun-flyer.jpg" target="_blank" rel="noopener" onclick="event.stopPropagation()">Lihat gambar lengkap</a>
+        </div>
+        <div class="material" data-material="Jersey" onclick="selectMaterial(this)">
+          <strong>BAHAN JERSEY</strong><br>
+          <img src="images/jersey-preview.jpg" alt="Jersey">
+          <div style="font-size:13px; margin-top:6px;">Motif bunga</div>
+          <a href="images/jersey-flyer.jpg" target="_blank" rel="noopener" onclick="event.stopPropagation()">Lihat gambar lengkap</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Design / Color Selection -->
+    <div class="card">
+      <h2>Pilih Desain / Warna</h2>
+      <div class="note" id="katunNote">Catatan: untuk bahan katun, warna disesuaikan dengan stok yang tersedia.</div>
+      <div class="designs" id="designContainer">
+        <div class="hint">Pilih bahan terlebih dahulu.</div>
+      </div>
+    </div>
+
+    <!-- Size, quantity, add to order. These fields have no "name" on purpose: the order lines are sent as JSON. -->
+    <div class="card">
+      <h2>Ukuran &amp; Jumlah</h2>
+      <p class="step-hint">Ingin memesan lebih dari satu kaos? Pilih bahan, desain, ukuran, dan jumlah, lalu klik <strong>Tambah ke Pesanan</strong>. Ulangi untuk kaos lain (bahan, warna, atau ukuran berbeda).</p>
+      <div class="row">
+        <div>
+          <label for="size">Ukuran</label>
+          <select id="size">
+            <option value="">-- Pilih Ukuran --</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+            <option value="XXXL">XXXL</option>
+            <option value="XXXXL">XXXXL</option>
+          </select>
+        </div>
+        <div>
+          <label for="jumlah">Jumlah</label>
+          <input type="number" id="jumlah" min="1" max="100" value="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="size-chart">
+        <table>
+          <tr><th>SIZE (cm)</th><th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th><th>XXXL</th><th>XXXXL</th></tr>
+          <tr><td>WIDTH (A)</td><td>43</td><td>46</td><td>49</td><td>52</td><td>55</td><td>58</td><td>62</td><td>69</td></tr>
+          <tr><td>LENGTH (B)</td><td>64</td><td>67</td><td>70</td><td>73</td><td>75</td><td>78</td><td>78</td><td>80</td></tr>
+        </table>
+        <p>*Warna tampilan mungkin sedikit berbeda dengan hasil produksi karena penyesuaian tinta dan bahan. Ukuran harap mengikuti tabel size chart (gambar hanya sebagai ilustrasi).</p>
+      </div>
+
+      <div class="selection-summary empty" id="selectionSummary">Pilih bahan dan desain di atas.</div>
+      <button type="button" class="btn-add" id="addBtn">+ Tambah ke Pesanan</button>
+      <div class="add-msg" id="addMsg" role="status"></div>
+    </div>
+
+    <!-- Order basket -->
+    <div class="card" id="cartCard">
+      <h2>Pesanan Anda</h2>
+      <div id="cartList"></div>
+      <div class="cart-total" id="cartTotal"></div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="card">
+      <h2>Data Pemesan</h2>
+      <label for="nama">Nama Lengkap</label>
+      <input type="text" name="nama" id="nama" maxlength="100" autocomplete="name" required>
+
+      <label for="whatsapp">No. WhatsApp</label>
+      <input type="tel" name="whatsapp" id="whatsapp" placeholder="08xxxxxxxxxx" pattern="(\+62|62|0)8[0-9]{7,12}" autocomplete="tel" required>
+
+      <label for="email">Email (opsional)</label>
+      <input type="email" name="email" id="email" maxlength="100" autocomplete="email">
+
+      <h2 style="margin-top:24px;">Alamat Pengiriman</h2>
+      <p class="step-hint">Isi alamat secara berurutan: provinsi, kota/kabupaten, lalu jalan dan kode pos.</p>
+
+      <label for="provinsi"><span class="step">1</span> Provinsi</label>
+      <select name="provinsi" id="provinsi" required>
+        <option value="">-- Pilih provinsi --</option>
+      </select>
+
+      <label for="kota"><span class="step">2</span> Kota / Kabupaten</label>
+      <select name="kota" id="kota" required disabled>
+        <option value="">-- Pilih provinsi terlebih dahulu --</option>
+      </select>
+      <div class="field-hint" id="kotaHint">Pilihan kota/kabupaten akan muncul setelah Anda memilih provinsi di atas.</div>
+
+      <label for="alamat"><span class="step">3</span> Nama Jalan / No. Rumah / RT RW / Kelurahan</label>
+      <textarea name="alamat" id="alamat" rows="2" maxlength="300" autocomplete="address-line1" required></textarea>
+
+      <label for="kodepos"><span class="step">4</span> Kode Pos</label>
+      <input type="text" name="kodepos" id="kodepos" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="5 digit, contoh: 40115" autocomplete="postal-code" required>
+      <div class="field-hint" id="kodeposHint">Kode pos akan dicek otomatis dengan kota/kabupaten yang Anda pilih.</div>
+
+      <label for="catatan">Catatan (opsional)</label>
+      <textarea name="catatan" id="catatan" rows="2" maxlength="500"></textarea>
+
+      <!-- Spam trap: real users never see or fill this -->
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+
+    <!-- Cloudflare Turnstile (site key is public and safe to commit; the secret key lives only in Apps Script) -->
+    <div class="cf-turnstile" data-sitekey="0x4AAAAAAHELsmxlAB8qIeOA" data-language="id" style="margin-top:16px;"></div>
+
+    <button type="submit" id="submitBtn">Kirim Pesanan</button>
+  </form>
+
+  <div id="message" role="status"></div>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="data/wilayah.js"></script>
+  <script src="data/kodepos.js"></script>
+  <script>
+    // Apps Script Web App URL (Deploy > Manage deployments > Web app URL)
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6LjTQXGUJvQGO0nCqScgk6xA-AaKGWF9rZirKqHY1EhQFDnpHLdCcVoASZwc0onSj7Q/exec';
+
+    const designs = {
+      Katun: [
+        { id: "1", name: "Hijau", img: "images/katun-1.jpg" },
+        { id: "2", name: "Biru", img: "images/katun-2.jpg" },
+        { id: "3", name: "Orange", img: "images/katun-3.jpg" },
+        { id: "4", name: "Biru Muda", img: "images/katun-4.jpg" },
+        { id: "5", name: "Merah", img: "images/katun-5.jpg" }
+      ],
+      Jersey: [
+        { id: "1", name: "Merah", img: "images/jersey-1.jpg" },
+        { id: "2", name: "Biru", img: "images/jersey-2.jpg" },
+        { id: "3", name: "Orange", img: "images/jersey-3.jpg" },
+        { id: "4", name: "Biru Muda", img: "images/jersey-4.jpg" },
+        { id: "5", name: "Hijau", img: "images/jersey-5.jpg" }
+      ]
+    };
+
+    // Province -> city dropdowns (data comes from data/wilayah.js)
+    const provinsiEl = document.getElementById('provinsi');
+    const kotaEl = document.getElementById('kota');
+    const kotaHint = document.getElementById('kotaHint');
+    const KOTA_HINT = 'Pilihan kota/kabupaten akan muncul setelah Anda memilih provinsi di atas.';
+
+    provinsiEl.append(...Object.keys(WILAYAH).sort((a, b) => a.localeCompare(b, 'id')).map(p => new Option(p, p)));
+
+    function updateKota() {
+      const cities = WILAYAH[provinsiEl.value];
+      kotaEl.innerHTML = '';
+      if (!cities) {
+        kotaEl.append(new Option('-- Pilih provinsi terlebih dahulu --', ''));
+        kotaEl.disabled = true;
+        kotaHint.textContent = KOTA_HINT;
+        return;
+      }
+      kotaEl.append(new Option('-- Pilih kota / kabupaten --', ''));
+      kotaEl.append(...cities.map(c => new Option(c, c)));
+      kotaEl.disabled = false;
+      kotaHint.textContent = `${cities.length} pilihan di ${provinsiEl.value}. Sekarang pilih kota/kabupaten Anda.`;
+      kotaEl.focus();
+    }
+    provinsiEl.addEventListener('change', () => { updateKota(); checkKodepos(); });
+    kotaEl.addEventListener('change', () => checkKodepos());
+
+    // Postal code must belong to the selected city (data comes from data/kodepos.js)
+    const kodeposEl = document.getElementById('kodepos');
+    const kodeposHint = document.getElementById('kodeposHint');
+    const KODEPOS_HINT = 'Kode pos akan dicek otomatis dengan kota/kabupaten yang Anda pilih.';
+
+    // postal code -> ["Kota Bandung (Jawa Barat)", ...], built once for "did you mean" messages
+    const kodeposIndex = {};
+    for (const [prov, cities] of Object.entries(KODEPOS)) {
+      for (const [city, codes] of Object.entries(cities)) {
+        for (const code of codes) (kodeposIndex[code] = kodeposIndex[code] || []).push(`${city} (${prov})`);
+      }
+    }
+
+    function setKodeposStatus(type, text, validity = '') {
+      kodeposHint.textContent = text;
+      kodeposHint.className = 'field-hint' + (type ? ' ' + type : '');
+      kodeposEl.classList.toggle('invalid', type === 'bad');
+      kodeposEl.setCustomValidity(validity);
+    }
+
+    // Returns true when the postal code is acceptable for the selected city.
+    // showIncomplete: also complain while the user is still typing / hasn't chosen a city.
+    function checkKodepos(showIncomplete = false) {
+      const code = kodeposEl.value.trim();
+      const prov = provinsiEl.value, city = kotaEl.value;
+
+      if (!/^[0-9]{5}$/.test(code)) {
+        setKodeposStatus(showIncomplete && code ? 'bad' : '', showIncomplete && code ? 'Kode pos harus 5 digit angka.' : KODEPOS_HINT);
+        return false;
+      }
+      if (!prov || !city) {
+        setKodeposStatus('', 'Pilih provinsi dan kota/kabupaten dulu, lalu kode pos akan dicek.',
+                         showIncomplete ? 'Pilih provinsi dan kota/kabupaten terlebih dahulu.' : '');
+        return false;
+      }
+      if (((KODEPOS[prov] || {})[city] || []).includes(code)) {
+        setKodeposStatus('ok', `✓ Kode pos ${code} sesuai dengan ${city}.`);
+        return true;
+      }
+      const others = kodeposIndex[code];
+      const msg = others
+        ? `Kode pos ${code} tidak sesuai dengan ${city}. Kode pos ini terdaftar untuk: ${others.slice(0, 3).join(', ')}. Periksa kembali kota/kabupaten atau kode pos Anda.`
+        : `Kode pos ${code} tidak ditemukan untuk ${city}. Periksa kembali kode pos Anda.`;
+      setKodeposStatus('bad', msg, msg);
+      return false;
+    }
+    kodeposEl.addEventListener('input', () => {
+      kodeposEl.value = kodeposEl.value.replace(/\D/g, '').slice(0, 5);
+      checkKodepos();
+    });
+    kodeposEl.addEventListener('blur', () => { if (kodeposEl.value) checkKodepos(true); });
+
+    // ---- Order basket (several shirts per order) ----
+    const MAX_ITEMS = 20, MAX_QTY = 100, MAX_TOTAL = 300; // keep in sync with Code.gs
+    let currentMaterial = '';
+    let currentDesign = '';
+    let cart = []; // [{ bahan, desain, size, jumlah }]
+
+    const sizeEl = document.getElementById('size');
+    const jumlahEl = document.getElementById('jumlah');
+    const addMsgEl = document.getElementById('addMsg');
+    const summaryEl = document.getElementById('selectionSummary');
+    const cartListEl = document.getElementById('cartList');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    const totalQty = () => cart.reduce((sum, it) => sum + it.jumlah, 0);
+    const itemLabel = (it) => `${it.bahan} · ${it.desain} · ${it.size}`;
+
+    function mk(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function setAddMsg(text, type = '') {
+      addMsgEl.textContent = text;
+      addMsgEl.className = 'add-msg' + (type ? ' ' + type : '');
+    }
+
+    function updateSelectionSummary() {
+      if (currentMaterial && currentDesign) {
+        summaryEl.textContent = `Dipilih: ${currentMaterial} · ${currentDesign}`;
+        summaryEl.className = 'selection-summary';
+      } else {
+        summaryEl.textContent = currentMaterial ? 'Pilih desain / warna di atas.' : 'Pilih bahan dan desain di atas.';
+        summaryEl.className = 'selection-summary empty';
+      }
+    }
+
+    function designImage(it) {
+      const d = (designs[it.bahan] || []).find(x => `${x.id}. ${x.name}` === it.desain);
+      return d ? d.img : '';
+    }
+
+    function renderCart() {
+      cartListEl.replaceChildren();
+      if (!cart.length) {
+        cartListEl.append(mk('div', 'cart-empty', 'Belum ada kaos di pesanan. Pilih bahan, desain, ukuran, dan jumlah, lalu klik "Tambah ke Pesanan".'));
+        cartTotalEl.textContent = '';
+        return;
+      }
+      cart.forEach((it, i) => {
+        const row = mk('div', 'cart-row');
+
+        const img = mk('img');
+        img.src = designImage(it);
+        img.alt = it.desain;
+        row.append(img);
+
+        const name = mk('div', 'cart-name', `${it.bahan} · ${it.desain}`);
+        name.append(mk('small', '', `Ukuran ${it.size}`));
+        row.append(name);
+
+        const stepper = mk('div', 'stepper');
+        const minus = mk('button', 'qty-btn', '−');
+        minus.type = 'button';
+        minus.setAttribute('aria-label', 'Kurangi jumlah');
+        minus.disabled = it.jumlah <= 1;
+        minus.onclick = () => changeQty(i, -1);
+        const plus = mk('button', 'qty-btn', '+');
+        plus.type = 'button';
+        plus.setAttribute('aria-label', 'Tambah jumlah');
+        plus.onclick = () => changeQty(i, 1);
+        stepper.append(minus, mk('span', '', String(it.jumlah)), plus);
+        row.append(stepper);
+
+        const remove = mk('button', 'remove-btn', '×');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Hapus dari pesanan');
+        remove.onclick = () => { cart.splice(i, 1); renderCart(); setAddMsg(''); };
+        row.append(remove);
+
+        cartListEl.append(row);
+      });
+      cartTotalEl.textContent = `Total: ${totalQty()} kaos (${cart.length} jenis)`;
+    }
+
+    function changeQty(i, delta) {
+      const next = cart[i].jumlah + delta;
+      if (next < 1) return;
+      if (next > MAX_QTY) { setAddMsg(`Maksimal ${MAX_QTY} kaos per jenis.`, 'error'); return; }
+      if (totalQty() + delta > MAX_TOTAL) { setAddMsg(`Maksimal ${MAX_TOTAL} kaos dalam satu pesanan. Untuk jumlah lebih banyak, hubungi admin.`, 'error'); return; }
+      cart[i].jumlah = next;
+      renderCart();
+      setAddMsg('');
+    }
+
+    function addToCart() {
+      const qty = Number(jumlahEl.value);
+      if (!currentMaterial) return setAddMsg('Pilih bahan terlebih dahulu.', 'error');
+      if (!currentDesign) return setAddMsg('Pilih desain / warna terlebih dahulu.', 'error');
+      if (!sizeEl.value) return setAddMsg('Pilih ukuran terlebih dahulu.', 'error');
+      if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return setAddMsg(`Jumlah harus antara 1 dan ${MAX_QTY}.`, 'error');
+      if (totalQty() + qty > MAX_TOTAL) return setAddMsg(`Maksimal ${MAX_TOTAL} kaos dalam satu pesanan. Untuk jumlah lebih banyak, hubungi admin.`, 'error');
+
+      const line = { bahan: currentMaterial, desain: currentDesign, size: sizeEl.value, jumlah: qty };
+      const existing = cart.find(it => it.bahan === line.bahan && it.desain === line.desain && it.size === line.size);
+      if (existing) {
+        if (existing.jumlah + qty > MAX_QTY) return setAddMsg(`Maksimal ${MAX_QTY} kaos per jenis.`, 'error');
+        existing.jumlah += qty; // same shirt again: just add to its quantity
+      } else {
+        if (cart.length >= MAX_ITEMS) return setAddMsg(`Maksimal ${MAX_ITEMS} jenis kaos dalam satu pesanan.`, 'error');
+        cart.push(line);
+      }
+
+      renderCart();
+      // Keep material + design selected so another size of the same shirt is quick to add.
+      sizeEl.value = '';
+      jumlahEl.value = 1;
+      setAddMsg(`✓ Ditambahkan: ${itemLabel(line)} × ${qty}. Pilih ukuran/desain lain untuk menambah kaos, atau lanjut isi data pemesan.`, 'ok');
+    }
+    document.getElementById('addBtn').addEventListener('click', addToCart);
+    renderCart();
+
+    function selectMaterial(el) {
+      document.querySelectorAll('.material').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+      const material = el.dataset.material;
+      currentMaterial = material;
+      currentDesign = '';
+      setAddMsg('');
+      document.getElementById('katunNote').style.display = material === 'Katun' ? 'block' : 'none';
+      renderDesigns(material);
+      updateSelectionSummary();
+    }
+
+    function renderDesigns(material) {
+      const container = document.getElementById('designContainer');
+      container.innerHTML = '';
+      designs[material].forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'design';
+        div.onclick = () => selectDesign(div, d);
+        div.innerHTML = `<img src="${d.img}" alt="${d.name}" loading="lazy"><small>${d.id}. ${d.name}</small>`;
+        container.appendChild(div);
+      });
+    }
+
+    function selectDesign(el, d) {
+      document.querySelectorAll('.design').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      currentDesign = `${d.id}. ${d.name}`;
+      setAddMsg('');
+      updateSelectionSummary();
+    }
+
+    function resetForm(form) {
+      form.reset();
+      cart = [];
+      currentMaterial = '';
+      currentDesign = '';
+      renderCart();
+      setAddMsg('');
+      updateSelectionSummary();
+      document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+      document.getElementById('katunNote').style.display = 'none';
+      updateKota();
+      setKodeposStatus('', KODEPOS_HINT);
+      document.getElementById('designContainer').innerHTML = '<div class="hint">Pilih bahan terlebih dahulu.</div>';
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('submitBtn');
+
+      // A shirt that is selected but not yet added to the basket
+      const pending = currentMaterial && currentDesign && sizeEl.value
+        ? `${itemLabel({ bahan: currentMaterial, desain: currentDesign, size: sizeEl.value })} × ${Number(jumlahEl.value) || 1}`
+        : '';
+
+      if (!cart.length) {
+        showMessage(pending
+          ? `Kaos yang Anda pilih (${pending}) belum ditambahkan. Klik "Tambah ke Pesanan" terlebih dahulu.`
+          : 'Tambahkan minimal 1 kaos ke pesanan terlebih dahulu.', 'error');
+        document.getElementById('cartCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (pending && !confirm(`Kaos ${pending} belum ditambahkan ke pesanan dan tidak akan ikut terkirim.\n\nKirim pesanan tanpa kaos ini?`)) {
+        return;
+      }
+      checkKodepos(true);
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Turnstile adds a hidden "cf-turnstile-response" field to the form once the visitor passes the check
+      const captcha = form.querySelector('[name="cf-turnstile-response"]');
+      if (!captcha || !captcha.value) {
+        showMessage('Mohon selesaikan verifikasi keamanan terlebih dahulu. Jika tidak muncul, muat ulang halaman.', 'error');
+        return;
+      }
+
+      // URL-encoded body keeps this a "simple" CORS request (no preflight) and fills e.parameter in Apps Script
+      const body = new URLSearchParams(new FormData(form));
+      body.set('items', JSON.stringify(cart));
+      const orderedTotal = totalQty();
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      showMessage('Mengirim pesanan...', '');
+
+      try {
+        const response = await fetch(SCRIPT_URL, { method: 'POST', body });
+        const result = await response.json();
+        if (result.result === 'success') {
+          showMessage(`Pesanan berhasil dikirim! Nomor order: ${result.orderId} (${orderedTotal} kaos). Kami akan menghubungi Anda via WhatsApp.`, 'success');
+          resetForm(form);
+        } else {
+          showMessage('Gagal mengirim: ' + (result.error || 'Unknown error'), 'error');
+        }
+      } catch (err) {
+        showMessage('Terjadi kesalahan jaringan. Silakan coba lagi.', 'error');
+        console.error(err);
+      } finally {
+        if (window.turnstile) turnstile.reset(); // tokens are single-use
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pesanan';
+      }
+    });
+
+    function showMessage(text, type) {
+      const msg = document.getElementById('message');
+      msg.textContent = text;
+      msg.className = type;
+      msg.style.display = 'block';
+      msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>
