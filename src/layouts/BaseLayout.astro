@@ -1,4 +1,5 @@
 ---
+import "../styles/global.css";
 import BaseHead from "./BaseHead.astro";
 import NavListItem from "@components/NavListItem.astro";
 import pageSize from "src/config.js";
@@ -156,7 +157,7 @@ const { metaData: { authorName }, social } = config;
     fill: hsl(var(--fill-color));
   }
   header polygon{
-    fill: hsl(var(--er));
+    fill: var(--color-error);
   }
 
 
@@ -185,8 +186,8 @@ const { metaData: { authorName }, social } = config;
 
 <style is:global>
   ::selection {
-    background-color: hsl(var(--a));
-    color: hsl(var(--ac));
+    background-color: var(--color-accent);
+    color: var(--color-accent-content);
   }
 
   /* Scrollbar */
@@ -195,24 +196,24 @@ const { metaData: { authorName }, social } = config;
   }
 
   ::-webkit-scrollbar-track {
-    background-color: hsl(var(--b3));
+    background-color: var(--color-base-300);
     border-radius: 100vmax;
     margin: 0.25rem;
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--bc));
+    background-color: var(--color-base-content);
     border-radius: 100vmax;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--bc) / 0.7);
+    background-color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
     border-radius: 100vmax;
   }
 
   @supports (scrollbar-color: black white) {
     * {
-      scrollbar-color: hsl(var(--bc)) hsl(var(--b3));
+      scrollbar-color: var(--color-base-content) var(--color-base-300);
     }
   }
 </style>

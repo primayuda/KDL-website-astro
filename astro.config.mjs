@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 
 import sitemap from "@astrojs/sitemap";
 
@@ -10,7 +10,10 @@ import netlify from '@astrojs/netlify';
 export default defineConfig({
   adapter: netlify(),
   output: "server",
-  integrations: [tailwind(), sitemap()],
+  integrations: [sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
+  },
   site: "https://kdl.or.id",
   base: "/",
   markdown: {

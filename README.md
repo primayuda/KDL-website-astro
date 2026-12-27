@@ -1,6 +1,6 @@
 # Website Koperasi Delapan Lima
 
-Static built with Astro and Tailwind CSS.
+Built with Astro 7, Tailwind CSS 4 and daisyUI 5, deployed on Netlify (server output).
 
 ![Image of website](/public/images/WebsiteScreenShot.png)
 
@@ -24,6 +24,17 @@ All commands are run from the root of the project, from a terminal:
 | `npm run dev`     | Starts local dev server at `localhost:3000`  |
 | `npm run build`   | Build your production site to `./dist/`      |
 | `npm run preview` | Preview your build locally, before deploying |
+
+## Styling
+
+Tailwind CSS 4 runs through the `@tailwindcss/vite` plugin (see `astro.config.mjs`). There is no
+`tailwind.config.js` or PostCSS config; all configuration is CSS-first in `src/styles/global.css`:
+
+- daisyUI themes: `cmyk` (light, default) and `night` (dark)
+- Typography plugin, custom `font-mono`, `bg-gradient-orange` utility and `jump` keyframes
+- The `dark:` variant is tied to `data-theme="night"`
+
+The stylesheet is imported once in `src/layouts/BaseLayout.astro`.
 
 ## Getting Started
 

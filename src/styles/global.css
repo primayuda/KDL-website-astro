@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" {
+  themes: cmyk --default, night --prefersdark;
+}
+
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
+
+@theme {
+  --font-mono: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+@utility bg-gradient-orange {
+  background-image: linear-gradient(to right, #f97316, #e11d48);
+}
+
+@keyframes jump {
+  0%,
+  50% {
+    transform: translateY(0%);
+    animation-timing-function: ease-in;
+  }
+  25% {
+    transform: translateY(-25%);
+    animation-timing-function: ease-out;
+  }
+}
