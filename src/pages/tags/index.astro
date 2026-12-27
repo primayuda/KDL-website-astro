@@ -2,8 +2,10 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import TagButton from "@components/TagButton.astro";
 import { Frontmatter, getAllUniqueTags } from "src/misc"
+import { MarkdownInstance } from "astro";
 
-const allPosts = await Astro.glob<Frontmatter>('../../pages/blog/articles/*.md');
+const modules = import.meta.glob<MarkdownInstance<Frontmatter>>('../blog/articles/*.md', { eager: true });
+const allPosts = Object.values(modules);
 const posts = allPosts.filter((post) => post.frontmatter.draft != true);
 
 const uniqueTags = getAllUniqueTags(posts);
