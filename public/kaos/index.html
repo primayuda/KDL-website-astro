@@ -82,10 +82,11 @@
     .pay-row small { display: block; color: #6b7280; font-size: 12px; }
     .pay-row.total { margin-top: 6px; padding-top: 10px; border-top: 2px solid #5b21b6; font-size: 18px; font-weight: 700; color: #4c1d95; }
     .pay-row .pending { color: #9ca3af; font-style: italic; }
-    .pay-amount { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .pay-amount .copy-btn { font-size: 12px; }
+    .pay-row .pending { font-size: 13px; text-align: right; }
     .pay-bank { margin-top: 14px; padding: 12px 14px; background: #f5f3ff; border-radius: 10px; line-height: 1.7; }
-    .copy-btn[hidden] { display: none; }
+    #message .copy-line.sub { font-size: 14px; margin-top: 2px; }
+    #message a.wa-btn { display: block; margin-top: 14px; padding: 12px 16px; background: #16a34a; color: #fff; font-weight: 700; text-align: center; text-decoration: none; border-radius: 8px; }
+    #message a.wa-btn:hover { background: #15803d; }
     #message .copy-line { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 400; }
     #message .copy-line strong { font-size: 17px; }
     #message.success button.copy-btn { background: #065f46; }
@@ -262,9 +263,8 @@
       <h2>Ringkasan Pembayaran</h2>
       <div class="pay-row"><span>Subtotal kaos <small id="paySubtotalQty"></small></span><span id="paySubtotal">Rp 0</span></div>
       <div class="pay-row"><span>Ongkos kirim <small id="payOngkirArea"></small></span><span id="payOngkir"></span></div>
-      <div class="pay-row total"><span>Total Pembayaran</span>
-        <span class="pay-amount"><span id="payTotal">-</span>
-          <button type="button" class="copy-btn" id="copyTotal" data-copy="" hidden>Salin jumlah</button></span></div>
+      <div class="pay-row"><span>Kode unik <small>potongan Rp 1&ndash;999 agar pembayaran Anda mudah dikenali</small></span><span class="pending">dihitung saat pesanan dikirim</span></div>
+      <div class="pay-row total"><span>Total Pembayaran <small>sebelum potongan kode unik</small></span><span id="payTotal">-</span></div>
 
       <div class="pay-bank">
         <div>Transfer ke <strong>Bank Syariah Indonesia (BSI)</strong>:</div>
@@ -272,7 +272,7 @@
           <button type="button" class="copy-btn" data-copy="7068110127">Salin</button></div>
         <div>a.n. Koperasi Jasa Delapan Lima</div>
       </div>
-      <p class="pay-note">Silakan transfer setelah pesanan dikirim. Tombol "Salin" di atas menyalin angka saja, siap ditempel di aplikasi bank.</p>
+      <p class="pay-note">Setelah pesanan dikirim, Anda akan melihat <strong>jumlah akhir yang harus ditransfer</strong> (sudah dipotong kode unik) beserta tombol salin dan tombol konfirmasi pembayaran via WhatsApp.</p>
     </div>
 
     <!-- Cloudflare Turnstile (site key is public and safe to commit; the secret key lives only in Apps Script) -->
@@ -385,6 +385,7 @@
     // Copy buttons: any <button class="copy-btn" data-copy="..."> (account number, amount due), also ones
     // created later (success message). Falls back to execCommand when the Clipboard API is unavailable.
     const ACCOUNT_NO = '7068110127';
+    const ADMIN_WA = '6281282195191'; // admin KDL Sophy
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -519,8 +520,6 @@
 
     function updatePayment() {
       const sub = subtotal(), ship = ongkir();
-      const copyTotalBtn = document.getElementById('copyTotal');
-      copyTotalBtn.hidden = true; // only shown once there is an amount to pay
       document.getElementById('paySubtotalQty').textContent = cart.length ? `${totalQty()} kaos` : 'belum ada kaos';
       document.getElementById('paySubtotal').textContent = rupiah(sub);
 
@@ -536,10 +535,6 @@
       area.textContent = `${JAWA.includes(provinsiEl.value) ? 'Pulau Jawa' : 'Luar Jawa'} · ${provinsiEl.value}`;
       shipEl.textContent = rupiah(ship);
       totalEl.textContent = cart.length ? rupiah(sub + ship) : '-';
-      if (cart.length) {
-        copyTotalBtn.dataset.copy = String(sub + ship); // digits only, ready to paste into a banking app
-        copyTotalBtn.hidden = false;
-      }
     }
 
     function changeQty(i, delta) {
@@ -664,6 +659,7 @@
       body.set('items', JSON.stringify(cart));
       const orderedTotal = totalQty();
       const amountDue = subtotal() + (ongkir() || 0);
+      const orderedName = (document.getElementById('nama').value || '').trim();
 
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
@@ -673,15 +669,37 @@
         const response = await fetch(SCRIPT_URL, { method: 'POST', body });
         const result = await response.json();
         if (result.result === 'success') {
-          // Prefer the amount the server recorded in the sheet; fall back to the page's own calculation.
-          const due = Number.isFinite(result.totalBayar) ? result.totalBayar : amountDue;
           // The form is cleared after sending, so repeat what the customer needs to pay, with copy buttons.
+          // Prefer the amounts the server recorded in the sheet; fall back to the page's own calculation.
+          const kodeUnik = Number.isFinite(result.kodeUnik) ? result.kodeUnik : 0;
+          const due = Number.isFinite(result.totalBayar) ? result.totalBayar : amountDue;
+          const before = due + kodeUnik;
           const amountLine = mk('div', 'copy-line');
-          amountLine.append('Total pembayaran (termasuk ongkos kirim): ', mk('strong', '', rupiah(due)), copyButton('Salin jumlah', due));
+          amountLine.append('Jumlah yang harus ditransfer: ', mk('strong', '', rupiah(due)), copyButton('Salin jumlah', due));
           const acctLine = mk('div', 'copy-line');
           acctLine.append('Transfer ke BSI ', mk('strong', '', ACCOUNT_NO), copyButton('Salin', ACCOUNT_NO), ' a.n. Koperasi Jasa Delapan Lima');
+          const extra = [amountLine];
+          if (kodeUnik) {
+            extra.push(mk('div', 'copy-line sub', `(${rupiah(before)} dikurangi kode unik ${kodeUnik}). Mohon transfer tepat sesuai jumlah ini.`));
+          }
+          extra.push(acctLine);
+
+          const waText = [
+            'Halo admin KDL, saya sudah transfer untuk pesanan kaos Jalanjalan 8i5a!',
+            `No. Order: ${result.orderId}`,
+            `Nama: ${orderedName}`,
+            `Jumlah transfer: ${rupiah(due)}`,
+            'Bukti transfer terlampir.'
+          ].join('\n');
+          const wa = mk('a', 'wa-btn', 'Konfirmasi pembayaran via WhatsApp');
+          wa.href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waText)}`;
+          wa.target = '_blank';
+          wa.rel = 'noopener';
+          extra.push(wa);
+          extra.push(mk('div', 'copy-line sub', 'Setelah transfer, klik tombol hijau di atas lalu lampirkan screenshot bukti transfer di WhatsApp.'));
+
           showMessage(`Pesanan berhasil dikirim! Nomor order: ${result.orderId} (${orderedTotal} kaos). Kami akan menghubungi Anda via WhatsApp.`,
-                      'success', [amountLine, acctLine]);
+                      'success', extra);
           resetForm(form);
         } else {
           showMessage('Gagal mengirim: ' + (result.error || 'Unknown error'), 'error');
