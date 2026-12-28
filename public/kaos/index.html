@@ -7,6 +7,8 @@
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f8f9fa; color: #1f2937; }
     h1 { color: #5b21b6; text-align: center; }
+    .site-header { text-align: center; margin-bottom: 8px; }
+    .site-header .logo { display: inline-block; width: 220px; max-width: 70%; height: auto; }
     h2 { margin-top: 0; font-size: 20px; }
     .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .materials { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -40,6 +42,19 @@
     .field-hint.bad { color: #b91c1c; font-weight: 600; }
     input.invalid { border-color: #dc2626; background: #fef2f2; }
     select:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+    .intro p { margin: 0 0 14px; line-height: 1.55; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .info-box { background: #f5f3ff; border-radius: 10px; padding: 12px 14px; }
+    .info-box h3 { margin: 0 0 8px; font-size: 15px; color: #5b21b6; }
+    .info-box ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+    .info-box p { margin: 0 0 8px; }
+    .bank { line-height: 1.7; }
+    .acct { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .acct strong { font-size: 18px; letter-spacing: 1px; }
+    button.copy-btn { width: auto; margin: 0; padding: 4px 12px; font-size: 13px; border-radius: 6px; background: #5b21b6; }
+    .intro .contact { margin: 14px 0 0; }
+    .intro a { color: #5b21b6; font-weight: 600; }
+    .price { margin-top: 4px; font-weight: 700; color: #5b21b6; }
     .row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
     .selection-summary { margin-top: 14px; padding: 10px 12px; background: #f5f3ff; border-radius: 8px; font-size: 14px; color: #4c1d95; }
     .selection-summary.empty { background: #f3f4f6; color: #6b7280; }
@@ -64,13 +79,53 @@
     @media (max-width: 480px) {
       .materials { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
       .cart-row { flex-wrap: wrap; }
       .cart-name { flex-basis: calc(100% - 80px); }
     }
   </style>
 </head>
 <body>
+  <header class="site-header">
+    <img src="images/logo.png" alt="Jalanjalan 8i5a! - Koperasi Delapan Lima" class="logo">
+  </header>
   <h1>Order Kaos Jalanjalan BiSa!</h1>
+
+  <!-- Introduction -->
+  <div class="card intro">
+    <p><strong>Koperasi Delapan Lima</strong> membuka pemesanan kaos <strong>Jalanjalan 8i5a!</strong> hasil design kak Andi Yudha. Tersedia bahan katun dan jersey.</p>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>Harga</h3>
+        <ul>
+          <li>Bahan Katun <strong>Rp 130.000</strong></li>
+          <li>Bahan Jersey <strong>Rp 150.000</strong></li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h3>Ongkos Kirim</h3>
+        <ul>
+          <li>Pulau Jawa <strong>Rp 20.000</strong></li>
+          <li>Luar Jawa <strong>Rp 30.000</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h3>Pembayaran</h3>
+      <p>Pembayaran melalui transfer ke rekening KDL:</p>
+      <div class="bank">
+        <div>Bank Syariah Indonesia</div>
+        <div class="acct"><span>No. Rekening</span> <strong>7068110127</strong>
+          <button type="button" class="copy-btn" id="copyAcct">Salin</button></div>
+        <div>a.n. Koperasi Jasa Delapan Lima</div>
+      </div>
+    </div>
+
+    <p class="contact">Untuk pertanyaan, hubungi admin KDL Sophy:
+      <a href="https://wa.me/6281282195191" target="_blank" rel="noopener">0812-8219-5191 (WhatsApp)</a></p>
+  </div>
 
   <form id="orderForm" novalidate>
     <!-- Material Selection -->
@@ -81,12 +136,14 @@
           <strong>BAHAN KATUN</strong><br>
           <img src="images/katun-preview.jpg" alt="Katun">
           <div style="font-size:13px; margin-top:6px;">Warna solid</div>
+          <div class="price">Rp 130.000</div>
           <a href="images/katun-flyer.jpg" target="_blank" rel="noopener" onclick="event.stopPropagation()">Lihat gambar lengkap</a>
         </div>
         <div class="material" data-material="Jersey" onclick="selectMaterial(this)">
           <strong>BAHAN JERSEY</strong><br>
           <img src="images/jersey-preview.jpg" alt="Jersey">
           <div style="font-size:13px; margin-top:6px;">Motif bunga</div>
+          <div class="price">Rp 150.000</div>
           <a href="images/jersey-flyer.jpg" target="_blank" rel="noopener" onclick="event.stopPropagation()">Lihat gambar lengkap</a>
         </div>
       </div>
@@ -295,6 +352,18 @@
       checkKodepos();
     });
     kodeposEl.addEventListener('blur', () => { if (kodeposEl.value) checkKodepos(true); });
+
+    // Copy the bank account number
+    document.getElementById('copyAcct').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText('7068110127');
+        btn.textContent = 'Tersalin ✓';
+      } catch (err) {
+        btn.textContent = 'Salin manual';
+      }
+      setTimeout(() => { btn.textContent = 'Salin'; }, 2000);
+    });
 
     // ---- Order basket (several shirts per order) ----
     const MAX_ITEMS = 20, MAX_QTY = 100, MAX_TOTAL = 300; // keep in sync with Code.gs
