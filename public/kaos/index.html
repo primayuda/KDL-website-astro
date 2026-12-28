@@ -116,6 +116,7 @@
         <ul>
           <li>Bahan Katun <strong>Rp 130.000</strong></li>
           <li>Bahan Jersey <strong>Rp 150.000</strong></li>
+          <li>Tangan panjang <strong>+Rp 10.000</strong> per kaos</li>
         </ul>
       </div>
       <div class="info-box">
@@ -177,6 +178,12 @@
     <div class="card">
       <h2>Ukuran &amp; Jumlah</h2>
       <p class="step-hint">Ingin memesan lebih dari satu kaos? Pilih bahan, desain, ukuran, dan jumlah, lalu klik <strong>Tambah ke Pesanan</strong>. Ulangi untuk kaos lain (bahan, warna, atau ukuran berbeda).</p>
+      <label for="lengan">Model Lengan</label>
+      <select id="lengan">
+        <option value="Pendek">Tangan pendek (standar)</option>
+        <option value="Panjang">Tangan panjang (+Rp 10.000 per kaos)</option>
+      </select>
+
       <div class="row">
         <div>
           <label for="size">Ukuran</label>
@@ -427,6 +434,7 @@
     let cart = []; // [{ bahan, desain, size, jumlah }]
 
     const sizeEl = document.getElementById('size');
+    const lenganEl = document.getElementById('lengan');
     const jumlahEl = document.getElementById('jumlah');
     const addMsgEl = document.getElementById('addMsg');
     const summaryEl = document.getElementById('selectionSummary');
@@ -438,11 +446,14 @@
     const JAWA = ['DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'Daerah Istimewa Yogyakarta', 'Jawa Timur', 'Banten'];
 
     const totalQty = () => cart.reduce((sum, it) => sum + it.jumlah, 0);
-    const lineTotal = (it) => PRICES[it.bahan] * it.jumlah;
+    const LENGAN = { Pendek: 0, Panjang: 10000 }; // surcharge per shirt; keep in sync with Code.gs
+    const lenganLabel = (l) => (l === 'Panjang' ? 'Tangan panjang' : 'Tangan pendek');
+    const unitPrice = (it) => PRICES[it.bahan] + LENGAN[it.lengan];
+    const lineTotal = (it) => unitPrice(it) * it.jumlah;
     const subtotal = () => cart.reduce((sum, it) => sum + lineTotal(it), 0);
     const ongkir = () => (provinsiEl.value ? (JAWA.includes(provinsiEl.value) ? ONGKIR_JAWA : ONGKIR_LUAR_JAWA) : null);
     const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID');
-    const itemLabel = (it) => `${it.bahan} · ${it.desain} · ${it.size}`;
+    const itemLabel = (it) => `${it.bahan} · ${it.desain} · ${it.size} · ${lenganLabel(it.lengan)}`;
 
     function mk(tag, className, text) {
       const el = document.createElement(tag);
@@ -488,8 +499,8 @@
         row.append(img);
 
         const name = mk('div', 'cart-name', `${it.bahan} · ${it.desain}`);
-        name.append(mk('small', '', `Ukuran ${it.size}`));
-        name.append(mk('small', 'line-price', `${rupiah(PRICES[it.bahan])} × ${it.jumlah} = ${rupiah(lineTotal(it))}`));
+        name.append(mk('small', '', `Ukuran ${it.size} · ${lenganLabel(it.lengan)}`));
+        name.append(mk('small', 'line-price', `${rupiah(unitPrice(it))} × ${it.jumlah} = ${rupiah(lineTotal(it))}`));
         row.append(name);
 
         const stepper = mk('div', 'stepper');
@@ -556,8 +567,9 @@
       if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return setAddMsg(`Jumlah harus antara 1 dan ${MAX_QTY}.`, 'error');
       if (totalQty() + qty > MAX_TOTAL) return setAddMsg(`Maksimal ${MAX_TOTAL} kaos dalam satu pesanan. Untuk jumlah lebih banyak, hubungi admin.`, 'error');
 
-      const line = { bahan: currentMaterial, desain: currentDesign, size: sizeEl.value, jumlah: qty };
-      const existing = cart.find(it => it.bahan === line.bahan && it.desain === line.desain && it.size === line.size);
+      const line = { bahan: currentMaterial, desain: currentDesign, size: sizeEl.value, lengan: lenganEl.value, jumlah: qty };
+      if (!(line.lengan in LENGAN)) return setAddMsg('Pilih model lengan terlebih dahulu.', 'error');
+      const existing = cart.find(it => it.bahan === line.bahan && it.desain === line.desain && it.size === line.size && it.lengan === line.lengan);
       if (existing) {
         if (existing.jumlah + qty > MAX_QTY) return setAddMsg(`Maksimal ${MAX_QTY} kaos per jenis.`, 'error');
         existing.jumlah += qty; // same shirt again: just add to its quantity
@@ -629,7 +641,7 @@
 
       // A shirt that is selected but not yet added to the basket
       const pending = currentMaterial && currentDesign && sizeEl.value
-        ? `${itemLabel({ bahan: currentMaterial, desain: currentDesign, size: sizeEl.value })} × ${Number(jumlahEl.value) || 1}`
+        ? `${itemLabel({ bahan: currentMaterial, desain: currentDesign, size: sizeEl.value, lengan: lenganEl.value })} × ${Number(jumlahEl.value) || 1}`
         : '';
 
       if (!cart.length) {
