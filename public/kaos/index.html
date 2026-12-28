@@ -75,7 +75,14 @@
     button.qty-btn:hover { background: #ddd6fe; }
     button.remove-btn { width: 32px; height: 32px; padding: 0; margin: 0 0 0 4px; font-size: 18px; line-height: 1; border-radius: 6px; background: #fee2e2; color: #b91c1c; flex: none; }
     button.remove-btn:hover { background: #fecaca; }
-    .cart-total { margin-top: 10px; padding-top: 10px; border-top: 2px solid #5b21b6; font-weight: 700; text-align: right; }
+    .cart-name .line-price { color: #4c1d95; font-weight: 600; }
+    .cart-total { margin-top: 10px; padding-top: 10px; border-top: 2px solid #5b21b6; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; }
+    .cart-total:empty { display: none; }
+    .pay-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
+    .pay-row small { display: block; color: #6b7280; font-size: 12px; }
+    .pay-row.total { margin-top: 6px; padding-top: 10px; border-top: 2px solid #5b21b6; font-size: 18px; font-weight: 700; color: #4c1d95; }
+    .pay-row .pending { color: #9ca3af; font-style: italic; }
+    .pay-note { font-size: 13px; color: #6b7280; margin: 10px 0 0; }
     @media (max-width: 480px) {
       .materials { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
@@ -243,6 +250,15 @@
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     </div>
 
+    <!-- Payment summary: basket subtotal + shipping by province -->
+    <div class="card" id="payCard">
+      <h2>Ringkasan Pembayaran</h2>
+      <div class="pay-row"><span>Subtotal kaos <small id="paySubtotalQty"></small></span><span id="paySubtotal">Rp 0</span></div>
+      <div class="pay-row"><span>Ongkos kirim <small id="payOngkirArea"></small></span><span id="payOngkir"></span></div>
+      <div class="pay-row total"><span>Total Pembayaran</span><span id="payTotal">-</span></div>
+      <p class="pay-note">Transfer sesuai total ke rekening BSI <strong>7068110127</strong> a.n. Koperasi Jasa Delapan Lima.</p>
+    </div>
+
     <!-- Cloudflare Turnstile (site key is public and safe to commit; the secret key lives only in Apps Script) -->
     <div class="cf-turnstile" data-sitekey="0x4AAAAAAHELsmxlAB8qIeOA" data-language="id" style="margin-top:16px;"></div>
 
@@ -295,7 +311,7 @@
       kotaHint.textContent = `${cities.length} pilihan di ${provinsiEl.value}. Sekarang pilih kota/kabupaten Anda.`;
       kotaEl.focus();
     }
-    provinsiEl.addEventListener('change', () => { updateKota(); checkKodepos(); });
+    provinsiEl.addEventListener('change', () => { updateKota(); checkKodepos(); updatePayment(); });
     kotaEl.addEventListener('change', () => checkKodepos());
 
     // Postal code must belong to the selected city (data comes from data/kodepos.js)
@@ -375,7 +391,15 @@
     const cartListEl = document.getElementById('cartList');
     const cartTotalEl = document.getElementById('cartTotal');
 
+    const PRICES = { Katun: 130000, Jersey: 150000 }; // keep in sync with Code.gs (the server recalculates)
+    const ONGKIR_JAWA = 20000, ONGKIR_LUAR_JAWA = 30000; // flat per order
+    const JAWA = ['DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'Daerah Istimewa Yogyakarta', 'Jawa Timur', 'Banten'];
+
     const totalQty = () => cart.reduce((sum, it) => sum + it.jumlah, 0);
+    const lineTotal = (it) => PRICES[it.bahan] * it.jumlah;
+    const subtotal = () => cart.reduce((sum, it) => sum + lineTotal(it), 0);
+    const ongkir = () => (provinsiEl.value ? (JAWA.includes(provinsiEl.value) ? ONGKIR_JAWA : ONGKIR_LUAR_JAWA) : null);
+    const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID');
     const itemLabel = (it) => `${it.bahan} · ${it.desain} · ${it.size}`;
 
     function mk(tag, className, text) {
@@ -410,6 +434,7 @@
       if (!cart.length) {
         cartListEl.append(mk('div', 'cart-empty', 'Belum ada kaos di pesanan. Pilih bahan, desain, ukuran, dan jumlah, lalu klik "Tambah ke Pesanan".'));
         cartTotalEl.textContent = '';
+        updatePayment();
         return;
       }
       cart.forEach((it, i) => {
@@ -422,6 +447,7 @@
 
         const name = mk('div', 'cart-name', `${it.bahan} · ${it.desain}`);
         name.append(mk('small', '', `Ukuran ${it.size}`));
+        name.append(mk('small', 'line-price', `${rupiah(PRICES[it.bahan])} × ${it.jumlah} = ${rupiah(lineTotal(it))}`));
         row.append(name);
 
         const stepper = mk('div', 'stepper');
@@ -445,7 +471,29 @@
 
         cartListEl.append(row);
       });
-      cartTotalEl.textContent = `Total: ${totalQty()} kaos (${cart.length} jenis)`;
+      cartTotalEl.replaceChildren(
+        mk('span', '', `Subtotal: ${totalQty()} kaos (${cart.length} jenis)`),
+        mk('span', '', rupiah(subtotal())));
+      updatePayment();
+    }
+
+    function updatePayment() {
+      const sub = subtotal(), ship = ongkir();
+      document.getElementById('paySubtotalQty').textContent = cart.length ? `${totalQty()} kaos` : 'belum ada kaos';
+      document.getElementById('paySubtotal').textContent = rupiah(sub);
+
+      const area = document.getElementById('payOngkirArea');
+      const shipEl = document.getElementById('payOngkir');
+      const totalEl = document.getElementById('payTotal');
+      if (ship === null) {
+        area.textContent = 'pilih provinsi di alamat pengiriman';
+        shipEl.replaceChildren(mk('span', 'pending', 'belum dihitung'));
+        totalEl.textContent = '-';
+        return;
+      }
+      area.textContent = `${JAWA.includes(provinsiEl.value) ? 'Pulau Jawa' : 'Luar Jawa'} · ${provinsiEl.value}`;
+      shipEl.textContent = rupiah(ship);
+      totalEl.textContent = cart.length ? rupiah(sub + ship) : '-';
     }
 
     function changeQty(i, delta) {
@@ -569,6 +617,7 @@
       const body = new URLSearchParams(new FormData(form));
       body.set('items', JSON.stringify(cart));
       const orderedTotal = totalQty();
+      const amountDue = subtotal() + (ongkir() || 0);
 
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
@@ -578,7 +627,9 @@
         const response = await fetch(SCRIPT_URL, { method: 'POST', body });
         const result = await response.json();
         if (result.result === 'success') {
-          showMessage(`Pesanan berhasil dikirim! Nomor order: ${result.orderId} (${orderedTotal} kaos). Kami akan menghubungi Anda via WhatsApp.`, 'success');
+          // Prefer the amount the server recorded in the sheet; fall back to the page's own calculation.
+          const due = Number.isFinite(result.totalBayar) ? result.totalBayar : amountDue;
+          showMessage(`Pesanan berhasil dikirim! Nomor order: ${result.orderId} (${orderedTotal} kaos). Total pembayaran ${rupiah(due)} (termasuk ongkos kirim). Silakan transfer ke BSI 7068110127 a.n. Koperasi Jasa Delapan Lima. Kami akan menghubungi Anda via WhatsApp.`, 'success');
           resetForm(form);
         } else {
           showMessage('Gagal mengirim: ' + (result.error || 'Unknown error'), 'error');
