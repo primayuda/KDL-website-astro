@@ -229,6 +229,7 @@
 
       <label for="email">Email (opsional)</label>
       <input type="email" name="email" id="email" maxlength="100" autocomplete="email">
+      <div class="field-hint">Jika diisi, rincian pesanan dan jumlah yang harus ditransfer juga kami kirim ke email Anda.</div>
 
       <h2 style="margin-top:24px;">Alamat Pengiriman</h2>
       <p class="step-hint">Isi alamat secara berurutan: provinsi, kota/kabupaten, lalu jalan dan kode pos.</p>
@@ -660,6 +661,7 @@
       const orderedTotal = totalQty();
       const amountDue = subtotal() + (ongkir() || 0);
       const orderedName = (document.getElementById('nama').value || '').trim();
+      const orderedEmail = (document.getElementById('email').value || '').trim();
 
       btn.disabled = true;
       btn.textContent = 'Mengirim...';
@@ -697,6 +699,12 @@
           wa.rel = 'noopener';
           extra.push(wa);
           extra.push(mk('div', 'copy-line sub', 'Setelah transfer, klik tombol hijau di atas lalu lampirkan screenshot bukti transfer di WhatsApp.'));
+          // Only mention email when the customer gave one (and the server told us what happened).
+          if (orderedEmail && result.emailSent === true) {
+            extra.push(mk('div', 'copy-line sub', `Konfirmasi pesanan juga dikirim ke ${orderedEmail}. Jika belum masuk, cek folder spam.`));
+          } else if (orderedEmail && result.emailSent === false) {
+            extra.push(mk('div', 'copy-line sub', 'Email konfirmasi tidak dapat dikirim, tetapi pesanan Anda sudah tercatat. Simpan informasi di atas.'));
+          }
 
           showMessage(`Pesanan berhasil dikirim! Nomor order: ${result.orderId} (${orderedTotal} kaos). Kami akan menghubungi Anda via WhatsApp.`,
                       'success', extra);
