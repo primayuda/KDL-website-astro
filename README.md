@@ -88,7 +88,7 @@ Adding image
 - open `src/pages/index.astro`
 - change the image src
 
-For client search it uses fusejs, if you wish to change the options it is in `src/pages/search.astro`
+Client-side search is plain JavaScript (no library): it fetches `/search.json` and filters by title and description. To change the matching logic, edit the `search()` function in `src/pages/search.astro`.
 
 Set your site URL and base site
 - inside `astro.config.mjs`
