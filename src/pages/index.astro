@@ -4,6 +4,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import { MarkdownInstance } from "astro/dist/types/public";
 import config from "src/config";
 import { Frontmatter, sortDateDescending, capitalizeString } from "src/misc";
+import { stats } from "src/site-facts";
 
 const postModules = import.meta.glob<MarkdownInstance<Frontmatter>>('../pages/blog/articles/*.md', { eager: true });
 
@@ -27,6 +28,7 @@ const jsonLd = {
 			"@type": "Organization",
 			"@id": orgId,
 			name: authorName,
+			legalName: "Koperasi Jasa Delapan Lima",
 			alternateName: "KDL",
 			url: site,
 			logo: new URL("/apple-touch-icon.png", Astro.site).href,
@@ -70,7 +72,10 @@ const jsonLd = {
 				class="text-center bg-gradient-to-r from-blue-800 to-yellow-400 bg-clip-text text-transparent text-5xl mb-[0.7em]">
 				<span class="font-bold">{authorName}</span></h1>
 					<p class="mb-5">Forum pertukaran informasi dan silaturahmi antara alumni ITB angkatan 85 dan juga dengan alumni ITB lainnya. Kami berpartisipasi dalam acara yang diselenggarakan oleh anggota, melaksanakan kegiatan sosial serta mengelola kegiatan usaha untuk menyalurkan kompetensi wirausaha dari anggota..</p>
-					<a role="button" class="btn btn-primary my-5" href="https://form.jotform.me/91323117768459" target="_blank" rel="noopener noreferrer">Daftar KDL</a>
+					<div class="flex flex-wrap justify-center gap-3 my-5">
+						<a role="button" class="btn btn-primary" href="https://form.jotform.me/91323117768459" target="_blank" rel="noopener noreferrer">Daftar KDL</a>
+						<a role="button" class="btn btn-outline md:text-neutral-content md:hover:bg-neutral-content md:hover:text-neutral" href="/tentang/">Tentang KDL &amp; FAQ</a>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -103,13 +108,13 @@ const jsonLd = {
   
 			<div class="stat">
 				<div class="stat-title">Anggota Total</div>
-				<div class="stat-value">255</div>
+				<div class="stat-value">{stats.anggota}</div>
 				<div class="stat-desc">2015 - Feb 2023</div>
 			</div>
 			
 			<div class="stat">
 				<div class="stat-title">Jurusan</div>
-				<div class="stat-value">13</div>
+				<div class="stat-value">{stats.jurusan}</div>
 				<!-- <div class="stat-desc">↗︎ 400 (22%)</div> -->
 			</div>
 			

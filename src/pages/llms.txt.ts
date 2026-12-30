@@ -1,5 +1,6 @@
 import type { MarkdownInstance } from "astro";
 import type { Frontmatter } from "src/misc";
+import { membership as m, stats } from "src/site-facts";
 
 // Plain-text summary of the site for AI tools and search assistants, at /llms.txt.
 // The article list is built from the blog posts, so it never goes out of date.
@@ -22,14 +23,18 @@ export async function GET({ site }: { site: URL }) {
 ## Fakta singkat
 
 - Didirikan pada 20 Mei 2013 dengan 137 anggota awal.
-- Anggota adalah alumni ITB angkatan 85. Pada Juli 2022 KDL memiliki 250 anggota dan mengelola aset sekitar Rp 2,3 miliar (sumber: artikel "Sekilas KDL").
+- Anggota adalah alumni ITB angkatan 85. Pada Juli 2022 KDL memiliki 250 anggota dan mengelola aset sekitar Rp 2,3 miliar (sumber: artikel "Sekilas KDL"). Per ${stats.asOf} tercatat ${stats.anggota} anggota dari ${stats.jurusan} jurusan.
 - Bahasa situs: Indonesia.
-- Pendaftaran anggota: https://form.jotform.me/91323117768459
-- Kontak: admin@kdl.or.id
+- Nama pada dokumen resmi: Koperasi Jasa Delapan Lima.
+- Pendaftaran anggota: ${m.formUrl}
+- Biaya keanggotaan (per ${m.asOf}, ditetapkan Rapat Anggota Tahunan): Simpanan Pokok ${m.simpananPokok} (sekali) dan Simpanan Wajib ${m.simpananWajib} per bulan, dibayar sekaligus sejak bulan mendaftar sampai Desember.
+- Dokumen pendaftaran: foto KTP dan kartu NPWP, serta bukti transfer setoran simpanan.
+- Kontak: ${m.email}
 
 ## Halaman utama
 
 - [Beranda](${site.href}): profil singkat KDL dan berita unggulan
+- [Tentang KDL dan Cara Bergabung](${new URL("/tentang/", site).href}): syarat, biaya, langkah mendaftar, dan tanya jawab
 - [Blog](${new URL("/blog/", site).href}): semua artikel
 - [Tags](${new URL("/tags/", site).href}): artikel menurut topik
 - [RSS](${new URL("/rss.xml", site).href}): feed artikel

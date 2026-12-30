@@ -1,0 +1,121 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { membership as m, stats } from "src/site-facts";
+
+const site = Astro.site!.href;
+const pageUrl = new URL("/tentang/", Astro.site).href;
+
+// Questions and answers. Shown on the page and also given to search engines as FAQPage data,
+// so both always say the same thing. Answers may contain links.
+const faq = [
+  {
+    q: "Apa itu Koperasi Delapan Lima?",
+    a: `Koperasi Delapan Lima (KDL) adalah forum pertukaran informasi dan silaturahmi antara anggotanya dan juga dengan alumni ITB lainnya. KDL berpartisipasi dalam acara yang diselenggarakan anggota, melaksanakan kegiatan sosial, serta mengelola kegiatan usaha untuk menyalurkan kompetensi wirausaha anggota. KDL didirikan pada 20 Mei 2013 dengan 137 anggota. Pada Juli 2022 KDL memiliki 250 anggota dan mengelola aset sekitar Rp 2,3 miliar (<a href="/blog/articles/sekilas-kdl/">Sekilas KDL</a>). Per ${stats.asOf} tercatat ${stats.anggota} anggota dari ${stats.jurusan} jurusan.`,
+  },
+  {
+    q: "Siapa anggota KDL?",
+    a: `Anggota KDL adalah alumni ITB angkatan 85. Untuk pertanyaan tentang ketentuan keanggotaan, hubungi <a href="mailto:${m.email}">${m.email}</a>.`,
+  },
+  {
+    q: "Bagaimana cara mendaftar menjadi anggota KDL?",
+    a: `Isi <a href="${m.formUrl}" target="_blank" rel="noopener noreferrer">formulir pendaftaran online</a>, kirim foto KTP dan kartu NPWP, setor Simpanan Pokok dan Simpanan Wajib, lalu kirim bukti transfer. Langkah lengkapnya ada di bagian <a href="#cara-menjadi-anggota">Cara menjadi anggota</a>.`,
+  },
+  {
+    q: "Berapa biaya menjadi anggota KDL?",
+    a: `Simpanan Pokok ${m.simpananPokok} (dibayar sekali) dan Simpanan Wajib ${m.simpananWajib} per bulan. Simpanan Wajib dibayar sekaligus sejak bulan mendaftar sampai Desember. Besaran ini sesuai formulir pendaftaran per ${m.asOf} dan ditetapkan oleh Rapat Anggota Tahunan, sehingga dapat berubah.`,
+  },
+  {
+    q: "Data dan dokumen apa yang perlu disiapkan?",
+    a: `Isian wajib di formulir: nama sesuai KTP, jurusan, alamat domisili, e-mail, nomor handphone, nomor rekening dan nama bank, serta kontak anggota keluarga yang dapat dihubungi. Dokumen: foto atau scan KTP dan kartu NPWP, serta bukti transfer setoran simpanan.`,
+  },
+  {
+    q: "Untuk apa nomor rekening bank dan NPWP diminta?",
+    a: `Nomor rekening bank digunakan untuk transfer dana Sisa Hasil Usaha (SHU), dan NPWP untuk pembayaran pajak atas SHU.`,
+  },
+  {
+    q: "Kegiatan apa saja yang dilakukan KDL?",
+    a: `Antara lain <a href="/blog/articles/rapat-anggota-tahunan/">Rapat Anggota Tahunan</a> untuk mereview pencapaian pengurus dan memilih pengurus baru, <a href="/blog/articles/sharing-kdl/">sesi berbagi pengalaman</a> bersama anggota dan pengusaha, serta kegiatan usaha seperti investasi di <a href="/blog/articles/cafe-sunyi/">Cafe Sunyi</a> yang mempekerjakan kaum difabel.`,
+  },
+  {
+    q: "Bagaimana menghubungi KDL?",
+    a: `Kirim e-mail ke <a href="mailto:${m.email}">${m.email}</a>.`,
+  },
+];
+
+const plain = (html: string) => html.replace(/<[^>]+>/g, "");
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: "id",
+    mainEntity: faq.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: plain(a) },
+    })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: site },
+      { "@type": "ListItem", position: 2, name: "Tentang KDL", item: pageUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout title="Tentang KDL dan Cara Bergabung" activeLink="tentang" jsonLd={jsonLd}
+  description="Kenali Koperasi Delapan Lima (KDL), didirikan 20 Mei 2013 oleh alumni ITB angkatan 85. Syarat, biaya, dan langkah mendaftar menjadi anggota.">
+  <div class="prose md:prose-lg px-4 mx-auto">
+    <h1>Tentang Koperasi Delapan Lima</h1>
+
+    <p>
+      Koperasi Delapan Lima (KDL) adalah forum pertukaran informasi dan silaturahmi antara anggotanya dan juga
+      dengan alumni ITB lainnya. KDL didirikan pada 20 Mei 2013 oleh alumni ITB angkatan 85. Kami berpartisipasi
+      dalam acara yang diselenggarakan anggota, melaksanakan kegiatan sosial, dan mengelola kegiatan usaha untuk
+      menyalurkan kompetensi wirausaha anggota. Baca juga <a href="/blog/articles/sekilas-kdl/">Sekilas KDL</a>.
+    </p>
+
+    <h2 id="cara-menjadi-anggota">Cara menjadi anggota</h2>
+    <ol>
+      <li>
+        Isi <a href={m.formUrl} target="_blank" rel="noopener noreferrer">formulir pendaftaran anggota</a>.
+      </li>
+      <li>
+        Kirim foto KTP dan kartu NPWP kepada Kabid Keanggotaan KDL. Kontaknya tertera di formulir, atau Anda
+        dapat mengunggahnya langsung di formulir.
+      </li>
+      <li>
+        Setor Simpanan Pokok {m.simpananPokok} dan Simpanan Wajib {m.simpananWajib} per bulan. Simpanan Wajib
+        dibayar sekaligus sejak bulan mendaftar sampai Desember. Rekening tujuan tertera di formulir.
+      </li>
+      <li>Kirim bukti transfer kepada Kabid Keanggotaan KDL, atau unggah di formulir.</li>
+    </ol>
+    <p>
+      Dengan mendaftar, Anda akan mempelajari Anggaran Dasar KDL dan bersedia membayar Simpanan Pokok dan
+      Simpanan Wajib yang ditetapkan oleh Rapat Anggota Tahunan KDL.
+    </p>
+    <p>
+      <a class="btn btn-primary no-underline" href={m.formUrl} target="_blank" rel="noopener noreferrer">Daftar KDL</a>
+    </p>
+
+    <h2 id="biaya">Biaya keanggotaan</h2>
+    <ul>
+      <li><strong>Simpanan Pokok:</strong> {m.simpananPokok}, dibayar sekali.</li>
+      <li><strong>Simpanan Wajib:</strong> {m.simpananWajib} per bulan, dibayar sekaligus sejak bulan mendaftar sampai Desember.</li>
+    </ul>
+    <p>
+      <em>Besaran ini sesuai formulir pendaftaran per {m.asOf}. Besarannya ditetapkan oleh Rapat Anggota Tahunan dan
+      dapat berubah, jadi periksa formulir untuk angka terbaru.</em>
+    </p>
+
+    <h2 id="faq">Pertanyaan yang sering diajukan</h2>
+    {faq.map(({ q, a }) => (
+      <section>
+        <h3>{q}</h3>
+        <p set:html={a} />
+      </section>
+    ))}
+  </div>
+</BaseLayout>
