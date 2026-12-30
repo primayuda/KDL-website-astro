@@ -16,4 +16,14 @@ Rapat Anggota Tahunan (RAT) adalah sarana bagi anggota untuk mereview pencapaian
 
 ![Rapat Anggota Tahunan di Bandung](/images/membermeeting.jpeg)
 
-[Rapat Anggota Tahunan 2023](https://ratkdl2023.carrd.co/)
+## RAT 2023
+
+Diselenggarakan pada 18 Februari 2023 secara hybrid, online dan di Bandung. Dihadiri total 43 anggota.
+
+- [Laporan Pengurus](https://www.beautiful.ai/player/-NOrmrvA-190_E14J8je)
+- [Foto Kegiatan](https://photos.app.goo.gl/nZSXXZeCXbuAnPE37)
+
+Ada pertanyaan? Hubungi kami:
+
+- Email: [admin@kdl.or.id](mailto:admin@kdl.or.id)
+- WhatsApp: [+62 811 104 584](https://wa.me/62811104584)
