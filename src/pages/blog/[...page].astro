@@ -22,7 +22,8 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props as Props;
 ---
 
-<BaseLayout title="Blog" activeLink="blog">
+<BaseLayout title={page.currentPage > 1 ? `Blog – Halaman ${page.currentPage}` : "Blog"} activeLink="blog"
+  description="Berita, acara, dan investasi Koperasi Delapan Lima: Rapat Anggota Tahunan, sesi berbagi anggota, dan kegiatan usaha bersama.">
   {page.currentPage == 1 ? <h1
     class="text-center text-3xl font-semibold bg-gradient-orange text-transparent bg-clip-text mb-8">
     Artikel terbaru</h1> : null}

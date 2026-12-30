@@ -1,0 +1,4 @@
+# Netlify redirects: https://docs.netlify.com/manage/routing/redirects/overview/
+# Short link used for the RAT 2025 registration form
+/RAT2025   https://forms.zohopublic.com/virtualoffice11908/form/RATKDL2025/formperma/ONiESgs6J0kxSJSMYx7mus__Zwkw2TU1m2J5VdxwKZA   302
+/RAT2025/  https://forms.zohopublic.com/virtualoffice11908/form/RATKDL2025/formperma/ONiESgs6J0kxSJSMYx7mus__Zwkw2TU1m2J5VdxwKZA   302

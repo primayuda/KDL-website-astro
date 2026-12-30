@@ -1,8 +1,9 @@
 ---
 layout: "@layouts/ArticleLayout.astro"
 title: Cafe Sunyi
-# description: example
+description: Investasi KDL bersama Sunyi House of Coffee and Hope. Cafe Sunyi di Bekasi mempekerjakan kaum difabel sebagai barista.
 date: 20 February 2021
+ogImage: /images/og/og-cafe-sunyi.jpg
 image: /images/Sunyicollage.webp
 thumbnail: /images/Sunyicollage-thumb.webp
 imageDescription: Cafe Sunyi

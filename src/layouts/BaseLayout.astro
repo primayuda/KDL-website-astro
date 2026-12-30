@@ -9,17 +9,28 @@ export interface Props {
   title: string,
   description?: string,
   activeLink?: string,
+  image?: string,
+  type?: "website" | "article",
+  noindex?: boolean,
+  publishedTime?: string,
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[],
 }
 
-const { title, description = "Koperasi Delapan Lima", activeLink = null } = Astro.props as Props;
+const {
+  title,
+  description = "Koperasi Delapan Lima (KDL): forum alumni ITB angkatan 85 untuk berbagi informasi, silaturahmi, kegiatan sosial, dan usaha bersama.",
+  activeLink = null,
+  image, type, noindex, publishedTime, jsonLd,
+} = Astro.props as Props;
 const { navLinks } = pageSize;
 const { metaData: { authorName }, social } = config;
 ---
 
-<html lang="en">
+<html lang="id">
 
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} image={image} type={type} noindex={noindex}
+      publishedTime={publishedTime} jsonLd={jsonLd} />
   </head>
 
   <body>

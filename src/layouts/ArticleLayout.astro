@@ -1,6 +1,6 @@
 ---
 import { MarkdownInstance } from "astro";
-import { Frontmatter } from "src/misc";
+import { Frontmatter, isoDate } from "src/misc";
 import BaseLayout from "./BaseLayout.astro";
 import TagButton from "@components/TagButton.astro";
 
@@ -9,12 +9,48 @@ export interface Props {
 }
 
 const { content } = Astro.props as Props;
-const { title, image, imageDescription, tags, description } = content
+const { title, image, imageDescription, tags, description, ogImage } = content
 const date = new Date(content.date);
+
+// Structured data (schema.org) so search engines and AI tools understand the post.
+const site = Astro.site!.href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const previewImage = new URL(ogImage ?? "/images/og/og-default.jpg", Astro.site).href;
+const publisher = {
+  "@type": "Organization",
+  name: "Koperasi Delapan Lima",
+  url: site,
+  logo: { "@type": "ImageObject", url: new URL("/apple-touch-icon.png", Astro.site).href },
+};
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    image: [previewImage],
+    datePublished: isoDate(date),
+    dateModified: isoDate(date),
+    inLanguage: "id",
+    mainEntityOfPage: pageUrl,
+    author: publisher,
+    publisher,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: site },
+      { "@type": "ListItem", position: 2, name: "Blog", item: new URL("/blog/", Astro.site).href },
+      { "@type": "ListItem", position: 3, name: title, item: pageUrl },
+    ],
+  },
+];
 
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={ogImage} type="article"
+  publishedTime={isoDate(date)} jsonLd={jsonLd}>
 
   <h1 class="text-3xl md:text-5xl 2xl:text-6xl mb-[0.8em] font-extrabold mx-auto w-fit">{title}</h1>
 
@@ -30,7 +66,7 @@ const date = new Date(content.date);
         stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <time datetime={date.toISOString()}>{date.toLocaleDateString('en-uk', { day:"numeric", month:"long", year:"numeric"})}</time>
+      <time datetime={isoDate(date)}>{date.toLocaleDateString('en-uk', { day:"numeric", month:"long", year:"numeric"})}</time>
     </div>
 
     <div class="flex flex-wrap gap-2">

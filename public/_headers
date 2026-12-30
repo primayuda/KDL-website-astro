@@ -1,0 +1,19 @@
+# Netlify custom headers: https://docs.netlify.com/manage/routing/headers/
+
+# Security headers for every page
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Images and icons keep their file name, so cache them for 30 days.
+# If you replace an image, save it under a new file name.
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000

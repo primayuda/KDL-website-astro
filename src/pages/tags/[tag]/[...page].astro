@@ -37,7 +37,8 @@ const { page } = Astro.props;
 const { tag } = Astro.params as { tag: string };
 ---
 
-<BaseLayout title={`#${tag}`}>
+<BaseLayout title={`Artikel bertag ${tag}${page.currentPage > 1 ? ` – Halaman ${page.currentPage}` : ""}`}
+  description={`Artikel Koperasi Delapan Lima dengan tag "${tag}".`}>
   <h1 class="text-center text-3xl font-semibold text-secondary mb-8">
     #{tag.toString()}</h1>
 

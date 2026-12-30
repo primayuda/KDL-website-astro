@@ -21,9 +21,6 @@
     "reading-time": "^1.5.0",
     "tailwindcss": "^4.3.5"
   },
-  "dependencies": {
-    "@astrojs/netlify": "^8.3.1"
-  },
   "overrides": {
     "svgo": {
       "css-select": "^7.0.0",

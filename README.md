@@ -1,6 +1,6 @@
 # Website Koperasi Delapan Lima
 
-Built with Astro 7, Tailwind CSS 4 and daisyUI 5, deployed on Netlify (server output).
+Built with Astro 7, Tailwind CSS 4 and daisyUI 5, deployed on Netlify as a static site (`output: "static"`, no server functions).
 
 <p align="center">
   <img src="docs/screenshot-laptop.jpg" alt="Website on a laptop" height="320">
@@ -15,7 +15,8 @@ Built with Astro 7, Tailwind CSS 4 and daisyUI 5, deployed on Netlify (server ou
 - Site configuration
 - Supports draft page
 - Pagination for blog and tags page
-- SEO friendly
+- SEO friendly: page titles and descriptions, link previews (Open Graph), schema.org structured data,
+  sitemap, `robots.txt`, RSS feed (`/rss.xml`) and `/llms.txt` for AI tools
 - Client-Side search
 
 ## 🧞 Commands
@@ -99,20 +100,24 @@ Set your site URL and base site
 - Change site & base site option, if it the base site is root you can either delete it or set it to base: "`/`"
 
 ## Adding new post
-A template to follow is in `src/pages/blog/articles/template.md`
+Copy `docs/post-template.md` to `src/pages/blog/articles/<slug>.md` and edit it.
 ```
 ---
 layout: required
 title: required
+description: required (one or two sentences; used by Google, the article cards and link previews)
 date: required
 image?: optional
 thumbnail?: optional (small version of image for the article cards, falls back to image)
+ogImage?: optional (1200x630 JPG for WhatsApp/Facebook previews, falls back to /images/og/og-default.jpg)
 imageDescription?: optional
 tags: required;
-description: required;
 draft?: optional;
 ---
 ```
+
+Posts marked `draft: true` are hidden from the lists, but their page can still be opened by URL
+and indexed, so delete a post you do not want public.
 
 ### Images
 

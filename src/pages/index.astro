@@ -15,9 +15,42 @@ const posts = sortDateDescending(
 ).slice(0, 3);
 
 const { metaData: { authorName }, social } = config;
+
+// Structured data (schema.org): who the organization is, for Google and AI search tools.
+const site = Astro.site!.href;
+const orgId = `${site}#organization`;
+const email = social.map(s => s.link).find(l => l.startsWith("mailto:"))?.replace("mailto:", "");
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Organization",
+			"@id": orgId,
+			name: authorName,
+			alternateName: "KDL",
+			url: site,
+			logo: new URL("/apple-touch-icon.png", Astro.site).href,
+			image: new URL("/images/og/og-default.jpg", Astro.site).href,
+			description: "Forum silaturahmi dan pertukaran informasi alumni ITB angkatan 85, dengan kegiatan sosial dan usaha bersama anggota.",
+			foundingDate: "2013-05-20",
+			email,
+			sameAs: social.map(s => s.link).filter(l => l.startsWith("http")),
+		},
+		{
+			"@type": "WebSite",
+			"@id": `${site}#website`,
+			url: site,
+			name: authorName,
+			inLanguage: "id",
+			publisher: { "@id": orgId },
+		},
+	],
+};
 ---
 
-<BaseLayout title="Home" activeLink="home">
+<BaseLayout title="Koperasi Delapan Lima (KDL) – Forum Alumni ITB 85" activeLink="home"
+	description="Koperasi Delapan Lima (KDL) adalah forum silaturahmi dan pertukaran informasi alumni ITB angkatan 85, dengan kegiatan sosial dan usaha bersama anggota."
+	jsonLd={jsonLd}>
 
 	<section>
 		<!-- Phones: show the whole photo (it is landscape), with the text below it -->

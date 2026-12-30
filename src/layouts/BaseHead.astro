@@ -3,50 +3,62 @@ import config from "src/config";
 export interface Props {
   title: string,
   description: string,
+  /** Link-preview image (path or absolute URL). Defaults to the site share image. */
+  image?: string,
+  /** Open Graph type. Use "article" for blog posts. */
+  type?: "website" | "article",
+  /** Ask search engines not to list this page (still follows links). */
+  noindex?: boolean,
+  /** ISO date, only for articles. */
+  publishedTime?: string,
+  /** Structured data (schema.org) object(s), rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[],
 }
-const { title, description } = Astro.props as Props;
+const { title, description, image, type = "website", noindex = false, publishedTime, jsonLd } = Astro.props as Props;
+const { metaData: { authorName, icon } } = config;
+const baseSite = import.meta.env.BASE_URL;
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const url = canonicalURL.href;
-const { metaData: { authorName, category, summary, keywords, icon } } = config;
-const baseSite = import.meta.env.BASE_URL
+
+// "Blog" -> "Blog | Koperasi Delapan Lima"; titles that already name the site stay as they are.
+const fullTitle = title.includes(authorName) ? title : `${title} | ${authorName}`;
+const ogImage = new URL(image ?? "/images/og/og-default.jpg", Astro.site).href;
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
 ---
 
-<title>{title}</title>
+<title>{fullTitle}</title>
 <meta charset="UTF-8">
 
 <meta name="author" content={authorName} />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="keywords" content={keywords.join()} />
 <meta name="description" content={description} />
-<meta name="category" content={category}>
 <link rel="canonical" href={url} />
 <meta name="generator" content={Astro.generator} />
+<meta name="robots" content={noindex ? "noindex,follow" : "index,follow"} />
 
-<!-- Robot.txt -->
-<meta name="robots" content="index,follow" />
-<meta name="Googlebot" content="index,follow" />
-<meta name="AdsBot-Google" content="index,follow" />
-
-<!-- FaceBook Meta data -->
-<meta property="og:site_name" content={url} />
-<meta property="og:title" content={title} />
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn, ...) -->
+<meta property="og:site_name" content={authorName} />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
 <meta property="og:url" content={url} />
+<meta property="og:image" content={ogImage} />
+{publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
-<!-- Twitter Meta data -->
-<meta name="twitter:card" content={summary} />
-<meta name="twitter:url" content={url} />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:site" content={url} />
-<meta name="application-name" content={title} />
-<meta name="twitter:description" content={description}>
+<!-- X / Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
 
-<meta name="apple-mobile-web-app-title" content={title} />
+<meta name="apple-mobile-web-app-title" content={authorName} />
 <link rel="apple-touch-icon" href={baseSite + "apple-touch-icon.png"} />
-<meta name="summary" content={summary} />
-
 <link rel="shortcut icon" href={baseSite + icon} type="image/x-icon">
+<link rel="alternate" type="application/rss+xml" title={authorName} href={new URL("/rss.xml", Astro.site).href} />
+
+{jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
 
 <script is:inline>
   if (localStorage.theme === 'night' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
