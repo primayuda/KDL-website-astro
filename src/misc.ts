@@ -5,6 +5,8 @@ export interface Frontmatter {
   title: string;
   date: string;
   image?: string;
+  /** Smaller version of `image` for the article cards (shown ~300px wide). Falls back to `image`. */
+  thumbnail?: string;
   imageDescription?: string;
   tags: Array<string>;
   description: string;

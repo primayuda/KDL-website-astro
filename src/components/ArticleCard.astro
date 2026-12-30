@@ -21,8 +21,8 @@ const description = content.frontmatter.description || parse(await content.compi
   { content.frontmatter.image?
   <Fragment>
     <figure class="pt-4 sm:pt-0 px-2 sm:px-4 rounded shrink-0">
-      <img width="300" height="200" loading={lazyLoading? "lazy" : "eager"} class="m-2 w-full max-w-[300px] sm:w-[300px] h-auto rounded-xl"
-        src={content.frontmatter.image} alt={content.frontmatter.imageDescription?? content.frontmatter.title}>
+      <img width="300" height="200" loading={lazyLoading? "lazy" : "eager"} decoding="async" class="m-2 w-full max-w-[300px] sm:w-[300px] h-auto rounded-xl"
+        src={content.frontmatter.thumbnail ?? content.frontmatter.image} alt={content.frontmatter.imageDescription?? content.frontmatter.title}>
     </figure>
   </Fragment>
   : null}

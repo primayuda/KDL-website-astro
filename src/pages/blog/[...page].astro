@@ -28,8 +28,8 @@ const { page } = Astro.props as Props;
     Artikel terbaru</h1> : null}
 
   <div class="flex flex-wrap flex-col justify-center gap-12">
-    {page.data.map(post =>
-    <ArticleCard content={post} />)}
+    {page.data.map((post, index) =>
+    <ArticleCard content={post} lazyLoading={index > 2} />)}
   </div>
 
   <Pagination page={page} dir={"blog"} />

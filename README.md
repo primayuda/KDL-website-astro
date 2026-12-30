@@ -2,7 +2,11 @@
 
 Built with Astro 7, Tailwind CSS 4 and daisyUI 5, deployed on Netlify (server output).
 
-![Image of website](/public/images/WebsiteScreenShot.png)
+<p align="center">
+  <img src="docs/screenshot-laptop.jpg" alt="Website on a laptop" height="320">
+  &nbsp;&nbsp;
+  <img src="docs/screenshot-phone.jpg" alt="Website on a phone" height="320">
+</p>
 
 ## Features
 
@@ -102,10 +106,19 @@ layout: required
 title: required
 date: required
 image?: optional
+thumbnail?: optional (small version of image for the article cards, falls back to image)
 imageDescription?: optional
 tags: required;
 description: required;
 draft?: optional;
 ---
 ```
+
+### Images
+
+Keep images small, because photos straight from a camera or collage tool are several MB:
+
+- Save images as WebP (or compressed JPEG) and resize them to the size they are shown at.
+- Article header (`image`): about 1200 px wide. Card thumbnail (`thumbnail`): about 600 px wide.
+- Always set `alt` text (`imageDescription` for the header).
 

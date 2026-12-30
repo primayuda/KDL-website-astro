@@ -3,7 +3,8 @@ layout: "@layouts/ArticleLayout.astro"
 title: Cafe Sunyi
 # description: example
 date: 20 February 2021
-image: /images/Sunyicollage.png
+image: /images/Sunyicollage.webp
+thumbnail: /images/Sunyicollage-thumb.webp
 imageDescription: Cafe Sunyi
 tags:
   - investasi

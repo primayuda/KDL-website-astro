@@ -3,7 +3,8 @@ layout: "@layouts/ArticleLayout.astro"
 title: Sharing KDL
 # description: example
 date: 30 December 2022
-image: /images/KDLSharingcollage.png
+image: /images/KDLSharingcollage.webp
+thumbnail: /images/KDLSharingcollage-thumb.webp
 imageDescription: Sharing KDL
 tags:
   - event
