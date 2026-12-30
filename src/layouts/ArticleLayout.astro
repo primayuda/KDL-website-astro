@@ -39,7 +39,18 @@ const date = new Date(content.date);
     </div>
   </div>
 
-  <div class="prose md:prose-lg 2xl:prose-xl px-4 mx-auto prose-pre:font-mono">
+  <div id="article-body" class="prose md:prose-lg 2xl:prose-xl px-4 mx-auto prose-pre:font-mono">
     <slot />
   </div>
 </BaseLayout>
+
+<script>
+  // Links inside a blog post open in a new tab. In-page anchors (footnotes, heading
+  // links) and non-web links (mailto:, tel:) are left alone.
+  document.querySelectorAll<HTMLAnchorElement>('#article-body a[href]').forEach(a => {
+    if (a.protocol !== 'http:' && a.protocol !== 'https:') return;
+    if (a.origin === location.origin && a.pathname === location.pathname && a.hash) return;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  });
+</script>
