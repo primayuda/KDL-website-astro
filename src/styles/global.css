@@ -27,3 +27,8 @@
     animation-timing-function: ease-out;
   }
 }
+
+/* Embedded maps/videos in articles must never be wider than the screen */
+.prose iframe {
+  max-width: 100%;
+}

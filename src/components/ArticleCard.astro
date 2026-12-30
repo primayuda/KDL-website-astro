@@ -12,7 +12,7 @@ export interface Props {
 
 const { content, lazyLoading } = Astro.props as Props;
 
-const description = content.frontmatter.description || parse(await content.compiledContent()).querySelector('p:first-of-type')?.innerText;
+const description = content.frontmatter.description || parse(await content.compiledContent()).querySelector('p:first-of-type')?.text;
 ---
 
 <div class="card sm:card-side bg-base-200 max-w-[90%] w-[52rem] mx-auto scale-100 hover:scale-105 transition-[scale_250ms]
@@ -20,8 +20,8 @@ const description = content.frontmatter.description || parse(await content.compi
   focus-within:outline focus-within:outline-2 focus-within:outline-secondary">
   { content.frontmatter.image?
   <Fragment>
-    <figure class="pt-4 sm:pt-0 px-2 sm:px-4 rounded">
-      <img width="300" height="200" loading={lazyLoading? "lazy" : "eager"} class="m-2 max-w-[300px] max-h-[200px] aspect-video rounded-xl"
+    <figure class="pt-4 sm:pt-0 px-2 sm:px-4 rounded shrink-0">
+      <img width="300" height="200" loading={lazyLoading? "lazy" : "eager"} class="m-2 w-full max-w-[300px] sm:w-[300px] h-auto rounded-xl"
         src={content.frontmatter.image} alt={content.frontmatter.imageDescription?? content.frontmatter.title}>
     </figure>
   </Fragment>
