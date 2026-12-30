@@ -17,11 +17,11 @@
     "node-html-parser": "^9.0.25",
     "reading-time": "^1.5.0",
     "tailwindcss": "^4.3.5",
-    "theme-change": "^2.1.0"
+    "theme-change": "^3.0.4"
   },
   "dependencies": {
     "@astrojs/netlify": "^8.3.1",
-    "fuse.js": "^6.6.2"
+    "fuse.js": "^7.5.0"
   },
   "overrides": {
     "svgo": {
